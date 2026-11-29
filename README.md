@@ -46,11 +46,20 @@ cp .env.example .env
 # Local (backend en el equipo)
 VITE_API_BASE_URL=http://localhost:8080
 
-# Producción (backend en AWS detrás de un ALB con HTTPS)
-# VITE_API_BASE_URL=https://api.tudominio.cl
+# Producción (backend en Render)
+# VITE_API_BASE_URL=https://ferreteria-backend.onrender.com
 ```
 
 Al cambiar de entorno solo se edita `VITE_API_BASE_URL`; el código no cambia.
+
+### Despliegue en Vercel
+
+1. Vercel → **Add New → Project** → importar este repo (framework *Vite*, build `npm run build`, salida `dist`).
+2. En *Settings → Environment Variables* definir `VITE_API_BASE_URL` con la URL del backend en Render
+   (sin `/` final) y `VITE_USAR_MOCK=false`. Vite las fija **al compilar**: si se cambian, hay que redeployar.
+   Si no se define, se usa la de `.env.production`.
+3. `vercel.json` ya redirige todas las rutas a `index.html` (refrescar `/admin` o `/carrito` no da 404).
+4. Copiar la URL final del front en `APP_CORS_ALLOWED_ORIGINS` del backend en Render.
 Recuerde que el backend debe **permitir el CORS** del origen del front (con JWT en
 cabecera no se usan cookies ni `credentials`).
 
