@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import * as productosApi from '../api/productos.js'
+import { useAuth } from '../context/authContext.js'
 import { formatearPrecioCLP } from '../utils/productoHelpers.js'
 import Loader from '../components/common/Loader.jsx'
 import MensajeError from '../components/common/MensajeError.jsx'
@@ -61,6 +62,8 @@ function validarCampo(campo, valor) {
 }
 
 export default function AdminProductos() {
+  const { tieneRol } = useAuth()
+  const esAdmin = tieneRol('Administrador')
   const [productos, setProductos] = useState([])
   const [categorias, setCategorias] = useState([])
   const [cargando, setCargando] = useState(true)
@@ -219,7 +222,7 @@ export default function AdminProductos() {
 
       <section className="accesos-rapidos">
         <Link to="/admin/productos/criticos">Productos Críticos</Link>
-        <Link to="/admin/reportes">Reportes</Link>
+        {esAdmin && <Link to="/admin/reportes">Reportes</Link>}
       </section>
 
       {errorAccion && <MensajeError mensaje={errorAccion} />}
@@ -241,13 +244,13 @@ export default function AdminProductos() {
                   <th>Precio</th>
                   <th>Stock</th>
                   <th>Stock crítico</th>
-                  <th>Acciones</th>
+                  {esAdmin && <th>Acciones</th>}
                 </tr>
               </thead>
               <tbody>
                 {productos.length === 0 ? (
                   <tr>
-                    <td colSpan="7">No hay productos registrados.</td>
+                    <td colSpan={esAdmin ? 7 : 6}>No hay productos registrados.</td>
                   </tr>
                 ) : (
                   productos.map((producto) => (
@@ -262,22 +265,24 @@ export default function AdminProductos() {
                         {producto.stock}
                       </td>
                       <td>{producto.stockCritico}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn-admin btn-editar"
-                          onClick={() => editarProducto(producto.id)}
-                        >
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-admin btn-eliminar"
-                          onClick={() => eliminarProducto(producto.id)}
-                        >
-                          Eliminar
-                        </button>
-                      </td>
+                      {esAdmin && (
+                        <td>
+                          <button
+                            type="button"
+                            className="btn-admin btn-editar"
+                            onClick={() => editarProducto(producto.id)}
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-admin btn-eliminar"
+                            onClick={() => eliminarProducto(producto.id)}
+                          >
+                            Eliminar
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))
                 )}
@@ -285,6 +290,7 @@ export default function AdminProductos() {
             </table>
           </section>
 
+          {esAdmin && (
           <section className="seccion-formulario">
             <h2>{idEditar === null ? 'Nuevo producto' : 'Editar producto'}</h2>
 
@@ -422,6 +428,7 @@ export default function AdminProductos() {
               </div>
             </form>
           </section>
+          )}
         </>
       )}
     </main>

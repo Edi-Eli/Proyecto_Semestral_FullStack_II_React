@@ -175,7 +175,7 @@ export default function AdminUsuarios() {
         }
     };
 
-    /** Activa/desactiva un usuario (PATCH /api/usuarios/{run}/estado). */
+    /** Activa/desactiva un usuario (PATCH /api/v1/usuarios/{run}/estado). */
     const manejarCambiarEstado = async (usuario) => {
         setProcesandoRun(usuario.run);
         setError("");

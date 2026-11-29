@@ -6,8 +6,8 @@ import { listarMensajes, marcarLeido, marcarResuelto } from "../api/contacto";
  * ------------------------------------------------------------------
  *
  * Lista los mensajes recibidos y permite marcarlos como LEIDO o RESUELTO.
- * Los datos vienen de `GET /api/contactos`; el cambio de estado usa
- * `PATCH /api/contactos/{id}/estado`.
+ * Los datos vienen de `GET /api/v1/contactos`; el cambio de estado usa
+ * `PATCH /api/v1/contactos/{id}/estado`.
  */
 
 const ETIQUETAS_ESTADO = {

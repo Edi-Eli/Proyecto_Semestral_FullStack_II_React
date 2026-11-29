@@ -6,8 +6,8 @@
 import api from './client.js'
 import * as mock from '../utils/mocks/cuentas.mock.js'
 
-const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'true') !== 'false'
-const RUTA_BASE = '/api/cuentas'
+const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'false') !== 'false'
+const RUTA_BASE = '/api/v1/cuentas'
 
 export async function miCuenta() {
   if (USAR_MOCK) return mock.miCuenta()

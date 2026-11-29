@@ -6,9 +6,9 @@
  * Toda la salida HTTP pasa por `./client.js` (token, errores, timeout).
  *
  * Contrato asumido (debe coincidir con el documento 02 del backend):
- *   POST /api/auth/login     { correo, password }  ->  { token, usuario }
- *   POST /api/auth/registro  { ...datos cliente }  ->  { token?, usuario? }
- *   GET  /api/auth/sesion                          ->  { usuario } (valida el token)
+ *   POST /api/v1/auth/login     { correo, password }  ->  { token, usuario }
+ *   POST /api/v1/auth/registro  { ...datos cliente }  ->  { token?, usuario? }
+ *   GET  /api/v1/auth/sesion                          ->  { usuario } (valida el token)
  *
  * Regla de seguridad (área K.1): en la sesión solo se guarda el token y la
  * información mínima del usuario. NUNCA la contraseña ni el objeto completo.
@@ -16,9 +16,9 @@
 import api, { guardarSesion, limpiarSesion, leerSesion } from './client.js'
 
 const RUTAS = {
-  login: '/api/auth/login',
-  registro: '/api/auth/registro',
-  sesion: '/api/auth/sesion',
+  login: '/api/v1/auth/login',
+  registro: '/api/v1/auth/registro',
+  sesion: '/api/v1/auth/sesion',
 }
 
 /**

@@ -3,16 +3,16 @@
  * ------------------------------------------------------------------
  *
  * Contrato asumido (debe coincidir con el documento 02 del backend):
- *   POST  /api/contactos               { nombre, correo, mensaje } -> mensaje creado
- *   GET   /api/contactos               -> lista de mensajes (solo admin/vendedor)
- *   PATCH /api/contactos/{id}/estado   { estado: 'LEIDO' | 'RESUELTO' }
+ *   POST  /api/v1/contactos               { nombre, correo, mensaje } -> mensaje creado
+ *   GET   /api/v1/contactos               -> lista de mensajes (solo Administrador)
+ *   PATCH /api/v1/contactos/{id}/estado   { estado: 'LEIDO' | 'RESUELTO' }
  *
  * La EP3 exige un CR mínimo de mensajes de contacto: crear (formulario público)
  * y listar/marcar como leído o resuelto (vista administrativa).
  */
 import api, { extraerLista } from './client.js'
 
-const RUTA_BASE = '/api/contactos'
+const RUTA_BASE = '/api/v1/contactos'
 
 const ruta = (id) => `${RUTA_BASE}/${encodeURIComponent(id)}`
 

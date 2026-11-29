@@ -3,9 +3,9 @@ import AdminSidebar from './AdminSidebar.jsx'
 import { useAuth } from '../../context/authContext.js'
 
 function AdminLayout() {
-  const { usuarioActivo } = useAuth()
+  const { tieneRol } = useAuth()
 
-  if (!usuarioActivo || usuarioActivo.tipoUsuario !== 'Administrador') {
+  if (!tieneRol('Administrador', 'Vendedor')) {
     return <Navigate to="/login" replace />
   }
 

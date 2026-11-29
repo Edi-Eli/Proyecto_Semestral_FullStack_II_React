@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import MetricCard from '../components/admin/MetricCard'
 import AdminCriticos from '../admin/AdminCriticos'
 import AdminProductos from '../admin/AdminProductos'
+import AuthContext from '../context/authContext.js'
 import * as productosApi from '../api/productos.js'
 
 vi.mock('../api/productos.js', () => ({
@@ -61,9 +62,11 @@ describe('admin', () => {
     productosApi.crearProducto.mockResolvedValue({})
 
     render(
-      <MemoryRouter>
-        <AdminProductos />
-      </MemoryRouter>,
+      <AuthContext.Provider value={{ tieneRol: () => true }}>
+        <MemoryRouter>
+          <AdminProductos />
+        </MemoryRouter>
+      </AuthContext.Provider>,
     )
 
     fireEvent.change(await screen.findByLabelText('Código producto'), { target: { value: 'FER100' } })

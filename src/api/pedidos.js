@@ -1,12 +1,12 @@
 /**
  * API de Pedidos
- * POST /api/pedidos, GET /mios, GET ?estado, GET/{id}, PUT/{id}/estado, GET/{id}/boleta, GET/usuario/{usuarioId}
+ * POST /api/v1/pedidos, GET /mios, GET ?estado, GET/{id}, PUT/{id}/estado, GET/{id}/boleta, GET/usuario/{usuarioId}
  */
 import api, { extraerLista } from './client.js'
 import * as mock from '../utils/mocks/pedidos.mock.js'
 
-const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'true') !== 'false'
-const RUTA_BASE = '/api/pedidos'
+const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'false') !== 'false'
+const RUTA_BASE = '/api/v1/pedidos'
 
 export async function crear(payload) {
   if (USAR_MOCK) return mock.crear(payload)

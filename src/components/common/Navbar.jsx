@@ -139,7 +139,8 @@ function Navbar() {
                 <li>
                   <span className="text-white fw-bold">
                     Hola, {usuarioActivo.nombre}
-                    {usuarioActivo.tipoUsuario === 'Administrador' && (
+                    {(usuarioActivo.tipoUsuario === 'Administrador'
+                      || usuarioActivo.tipoUsuario === 'Vendedor') && (
                       <Link to="/admin" className="btn btn-outline-light btn-sm ms-2 text-decoration-none">
                         Panel
                       </Link>

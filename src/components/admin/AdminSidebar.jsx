@@ -2,7 +2,8 @@ import { NavLink, Link } from 'react-router-dom'
 import { useAuth } from '../../context/authContext.js'
 
 function AdminSidebar() {
-  const { usuarioActivo, logout } = useAuth()
+  const { usuarioActivo, logout, tieneRol } = useAuth()
+  const esAdmin = tieneRol('Administrador')
 
   const linkClase = ({ isActive }) =>
     'd-flex align-items-center gap-2 px-3 py-2 text-decoration-none rounded text-white' +
@@ -12,30 +13,40 @@ function AdminSidebar() {
     <aside className="admin-sidebar d-flex flex-column">
       <div className="admin-logo">
         <img src="/assets/images/logo.png" alt="Logo" />
-        <p>Panel Administrador</p>
+        <p>Panel {esAdmin ? 'Administrador' : 'Vendedor'}</p>
       </div>
       <nav className="admin-menu d-flex flex-column flex-grow-1">
-        <NavLink to="/admin" end className={linkClase}>
-          <i className="bi bi-speedometer2"></i> Dashboard
-        </NavLink>
+        {esAdmin && (
+          <NavLink to="/admin" end className={linkClase}>
+            <i className="bi bi-speedometer2"></i> Dashboard
+          </NavLink>
+        )}
         <NavLink to="/admin/ordenes" className={linkClase}>
           <i className="bi bi-receipt"></i> Órdenes
         </NavLink>
         <NavLink to="/admin/productos" className={linkClase}>
           <i className="bi bi-box-seam"></i> Productos
         </NavLink>
-        <NavLink to="/admin/categorias" className={linkClase}>
-          <i className="bi bi-tags"></i> Categorías
-        </NavLink>
-        <NavLink to="/admin/usuarios" className={linkClase}>
-          <i className="bi bi-people"></i> Usuarios
-        </NavLink>
-        <NavLink to="/admin/reportes" className={linkClase}>
-          <i className="bi bi-graph-up"></i> Reportes
-        </NavLink>
-        <NavLink to="/admin/contacto" className={linkClase}>
-          <i className="bi bi-envelope"></i> Contactos
-        </NavLink>
+        {esAdmin && (
+          <NavLink to="/admin/categorias" className={linkClase}>
+            <i className="bi bi-tags"></i> Categorías
+          </NavLink>
+        )}
+        {esAdmin && (
+          <NavLink to="/admin/usuarios" className={linkClase}>
+            <i className="bi bi-people"></i> Usuarios
+          </NavLink>
+        )}
+        {esAdmin && (
+          <NavLink to="/admin/reportes" className={linkClase}>
+            <i className="bi bi-graph-up"></i> Reportes
+          </NavLink>
+        )}
+        {esAdmin && (
+          <NavLink to="/admin/contacto" className={linkClase}>
+            <i className="bi bi-envelope"></i> Contactos
+          </NavLink>
+        )}
         <NavLink to="/admin/perfil" className={linkClase}>
           <i className="bi bi-person-circle"></i> Perfil
         </NavLink>

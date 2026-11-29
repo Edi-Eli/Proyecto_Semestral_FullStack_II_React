@@ -3,19 +3,19 @@
  * ------------------------------------------------------------------
  *
  * Contrato asumido (debe coincidir con el documento 02 del backend):
- *   GET    /api/usuarios                 -> lista de usuarios
- *   GET    /api/usuarios/{run}           -> un usuario
- *   POST   /api/usuarios                 -> crear usuario
- *   PUT    /api/usuarios/{run}           -> actualizar usuario
- *   DELETE /api/usuarios/{run}           -> eliminar usuario
- *   PATCH  /api/usuarios/{run}/estado    -> activar/desactivar { activo: boolean }
+ *   GET    /api/v1/usuarios                 -> lista de usuarios
+ *   GET    /api/v1/usuarios/{run}           -> un usuario
+ *   POST   /api/v1/usuarios                 -> crear usuario
+ *   PUT    /api/v1/usuarios/{run}           -> actualizar usuario
+ *   DELETE /api/v1/usuarios/{run}           -> eliminar usuario
+ *   PATCH  /api/v1/usuarios/{run}/estado    -> activar/desactivar { activo: boolean }
  *
  * El panel de administración NO es visible para clientes; aun así, el
  * backend debe validar el rol (defensa en profundidad).
  */
 import api, { extraerLista } from './client.js'
 
-const RUTA_BASE = '/api/usuarios'
+const RUTA_BASE = '/api/v1/usuarios'
 
 const ruta = (run) => `${RUTA_BASE}/${encodeURIComponent(run)}`
 

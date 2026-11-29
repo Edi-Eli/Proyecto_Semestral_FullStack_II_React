@@ -1,12 +1,12 @@
 /**
  * API de Carrito
- * GET/POST/PUT/DELETE /api/carrito...
+ * GET/POST/PUT/DELETE /api/v1/carrito...
  */
 import api, { extraerLista } from './client.js'
 import * as mock from '../utils/mocks/carrito.mock.js'
 
-const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'true') !== 'false'
-const RUTA_BASE = '/api/carrito'
+const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'false') !== 'false'
+const RUTA_BASE = '/api/v1/carrito'
 
 export async function obtener() {
   if (USAR_MOCK) return mock.obtener()

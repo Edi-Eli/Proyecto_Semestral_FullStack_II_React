@@ -1,7 +1,7 @@
 import api, { extraerLista } from './client.js'
 import * as mock from './mock.js'
 
-const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'true') !== 'false'
+const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'false') !== 'false'
 
 function construirQuery(ruta, parametros = {}) {
   const query = new URLSearchParams()
@@ -30,67 +30,67 @@ function normalizarPagina(datos) {
 
 export async function listar(opciones = {}) {
   if (USAR_MOCK) return mock.listarProductos(opciones)
-  return normalizarPagina(await api.get(construirQuery('/api/productos', opciones)))
+  return normalizarPagina(await api.get(construirQuery('/api/v1/productos', opciones)))
 }
 
 export async function detalle(id) {
   if (USAR_MOCK) return mock.obtenerProducto(id)
-  return api.get(`/api/productos/${id}`)
+  return api.get(`/api/v1/productos/${id}`)
 }
 
 export async function listarOfertas(opciones = {}) {
   if (USAR_MOCK) return mock.listarOfertas(opciones)
-  return normalizarPagina(await api.get(construirQuery('/api/productos/ofertas', opciones)))
+  return normalizarPagina(await api.get(construirQuery('/api/v1/productos/ofertas', opciones)))
 }
 
 export async function listarCriticos(opciones = {}) {
   if (USAR_MOCK) return mock.listarCriticos(opciones)
-  return extraerLista(await api.get(construirQuery('/api/productos/criticos', opciones)))
+  return extraerLista(await api.get(construirQuery('/api/v1/productos/criticos', opciones)))
 }
 
 export async function listarCategorias() {
   if (USAR_MOCK) return mock.listarCategorias()
-  return extraerLista(await api.get('/api/categorias'))
+  return extraerLista(await api.get('/api/v1/categorias'))
 }
 
 export async function listarSubcategorias(categoriaId) {
   if (USAR_MOCK) return mock.listarSubcategorias(categoriaId)
-  return extraerLista(await api.get(construirQuery('/api/subcategorias', { categoriaId })))
+  return extraerLista(await api.get(construirQuery('/api/v1/subcategorias', { categoriaId })))
 }
 
 export async function crearCategoria(datos) {
   if (USAR_MOCK) return mock.crearCategoria(datos)
-  return api.post('/api/categorias', datos)
+  return api.post('/api/v1/categorias', datos)
 }
 
 export async function actualizarCategoria(id, datos) {
   if (USAR_MOCK) return mock.actualizarCategoria(id, datos)
-  return api.put(`/api/categorias/${id}`, datos)
+  return api.put(`/api/v1/categorias/${id}`, datos)
 }
 
 export async function eliminarCategoria(id) {
   if (USAR_MOCK) return mock.eliminarCategoria(id)
-  return api.delete(`/api/categorias/${id}`)
+  return api.delete(`/api/v1/categorias/${id}`)
 }
 
 export async function crearProducto(datos) {
   if (USAR_MOCK) return mock.crearProducto(datos)
-  return api.post('/api/productos', datos)
+  return api.post('/api/v1/productos', datos)
 }
 
 export async function actualizarProducto(id, datos) {
   if (USAR_MOCK) return mock.actualizarProducto(id, datos)
-  return api.put(`/api/productos/${id}`, datos)
+  return api.put(`/api/v1/productos/${id}`, datos)
 }
 
 export async function eliminarProducto(id) {
   if (USAR_MOCK) return mock.eliminarProducto(id)
-  return api.delete(`/api/productos/${id}`)
+  return api.delete(`/api/v1/productos/${id}`)
 }
 
 export async function actualizarStock(id, datos) {
   if (USAR_MOCK) return mock.actualizarStock(id, datos)
-  return api.patch(`/api/productos/${id}/stock`, datos)
+  return api.patch(`/api/v1/productos/${id}/stock`, datos)
 }
 
 export const usarMock = USAR_MOCK

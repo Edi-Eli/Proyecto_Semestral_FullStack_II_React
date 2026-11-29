@@ -12,7 +12,7 @@ import * as usuariosApiReal from '../api/usuarios.js'
 import * as usuariosMock from '../utils/mocks/usuarios.mock.js'
 import { formatearPrecioCLP } from '../utils/productoHelpers.js'
 
-const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'true') !== 'false'
+const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'false') !== 'false'
 const usuariosApi = USAR_MOCK ? usuariosMock : usuariosApiReal
 
 const ACCESOS = [

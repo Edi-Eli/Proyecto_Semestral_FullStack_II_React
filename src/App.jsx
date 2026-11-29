@@ -62,20 +62,62 @@ function App() {
           <Route
             path="/admin"
             element={
-              <RoleRoute roles={['Administrador']}>
+              <RoleRoute roles={['Administrador', 'Vendedor']}>
                 <AdminLayout />
               </RoleRoute>
             }
           >
-            <Route index element={<AdminDashboard />} />
+            <Route
+              index
+              element={
+                <RoleRoute roles={['Administrador']}>
+                  <AdminDashboard />
+                </RoleRoute>
+              }
+            />
             <Route path="ordenes" element={<AdminOrdenes />} />
             <Route path="productos" element={<AdminProductos />} />
             <Route path="productos/criticos" element={<AdminCriticos />} />
-            <Route path="categorias" element={<AdminCategorias />} />
-            <Route path="usuarios" element={<AdminUsuarios />} />
-            <Route path="usuarios/:id/historial" element={<AdminHistorial />} />
-            <Route path="reportes" element={<AdminReportes />} />
-            <Route path="contacto" element={<AdminContactos />} />
+            <Route
+              path="categorias"
+              element={
+                <RoleRoute roles={['Administrador']}>
+                  <AdminCategorias />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="usuarios"
+              element={
+                <RoleRoute roles={['Administrador']}>
+                  <AdminUsuarios />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="usuarios/:id/historial"
+              element={
+                <RoleRoute roles={['Administrador']}>
+                  <AdminHistorial />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="reportes"
+              element={
+                <RoleRoute roles={['Administrador']}>
+                  <AdminReportes />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="contacto"
+              element={
+                <RoleRoute roles={['Administrador']}>
+                  <AdminContactos />
+                </RoleRoute>
+              }
+            />
             <Route path="perfil" element={<AdminPerfil />} />
           </Route>
 

@@ -3,6 +3,7 @@ import BoletaModal from '../components/admin/BoletaModal.jsx'
 import Loader from '../components/common/Loader.jsx'
 import MensajeError from '../components/common/MensajeError.jsx'
 import * as pedidosApi from '../api/pedidos.js'
+import { useAuth } from '../context/authContext.js'
 import { formatearPrecioCLP } from '../utils/productoHelpers.js'
 
 const ESTADOS = ['PENDIENTE', 'APROBADA', 'DESPACHADA', 'ENTREGADA', 'PAGADA', 'RECHAZADA']
@@ -24,6 +25,8 @@ function formatearFecha(fecha) {
 }
 
 export default function AdminOrdenes() {
+  const { tieneRol } = useAuth()
+  const esAdmin = tieneRol('Administrador')
   const [ordenes, setOrdenes] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
@@ -111,14 +114,14 @@ export default function AdminOrdenes() {
                 <th>Items</th>
                 <th>Total</th>
                 <th>Estado</th>
-                <th>Cambiar estado</th>
+                {esAdmin && <th>Cambiar estado</th>}
                 <th></th>
               </tr>
             </thead>
             <tbody>
               {ordenes.length === 0 ? (
                 <tr>
-                  <td colSpan="9">No hay pedidos registrados.</td>
+                  <td colSpan={esAdmin ? 9 : 8}>No hay pedidos registrados.</td>
                 </tr>
               ) : (
                 ordenes.map((orden) => (
@@ -134,21 +137,23 @@ export default function AdminOrdenes() {
                         {ETIQUETA_ESTADO[orden.estado] || orden.estado}
                       </span>
                     </td>
-                    <td>
-                      <select
-                        className="form-select form-select-sm"
-                        value={orden.estado}
-                        disabled={cambiandoId === orden.id}
-                        aria-label={`Cambiar estado de ${orden.codigo}`}
-                        onChange={(evento) => cambiarEstado(orden, evento.target.value)}
-                      >
-                        {ESTADOS.map((estado) => (
-                          <option key={estado} value={estado}>
-                            {ETIQUETA_ESTADO[estado]}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
+                    {esAdmin && (
+                      <td>
+                        <select
+                          className="form-select form-select-sm"
+                          value={orden.estado}
+                          disabled={cambiandoId === orden.id}
+                          aria-label={`Cambiar estado de ${orden.codigo}`}
+                          onChange={(evento) => cambiarEstado(orden, evento.target.value)}
+                        >
+                          {ESTADOS.map((estado) => (
+                            <option key={estado} value={estado}>
+                              {ETIQUETA_ESTADO[estado]}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                    )}
                     <td>
                       <button
                         type="button"
