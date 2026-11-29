@@ -8,12 +8,40 @@ import Loader from '../components/common/Loader.jsx'
 import MensajeError from '../components/common/MensajeError.jsx'
 import * as pedidosApi from '../api/pedidos.js'
 import * as productosApi from '../api/productos.js'
+import * as reportesApi from '../api/reportes.js'
 import * as usuariosApiReal from '../api/usuarios.js'
 import * as usuariosMock from '../utils/mocks/usuarios.mock.js'
 import { formatearPrecioCLP } from '../utils/productoHelpers.js'
 
 const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'false') !== 'false'
 const usuariosApi = USAR_MOCK ? usuariosMock : usuariosApiReal
+
+async function metricasDesdeReportes() {
+  const resumen = await reportesApi.resumen()
+  return {
+    compras: Number(resumen?.totalPedidos || 0),
+    productos: Number(resumen?.totalProductos || 0),
+    usuarios: Number(resumen?.totalUsuarios || 0),
+    recaudado: Number(resumen?.recaudado || 0),
+  }
+}
+
+async function metricasDesdeListas() {
+  const [pedidos, paginaProductos, usuarios] = await Promise.all([
+    pedidosApi.listar(),
+    productosApi.listar({ page: 0, size: 1 }),
+    usuariosApi.listarUsuarios(),
+  ])
+  const listaPedidos = Array.isArray(pedidos) ? pedidos : []
+  return {
+    compras: listaPedidos.length,
+    productos: paginaProductos?.totalElements ?? 0,
+    usuarios: Array.isArray(usuarios) ? usuarios.length : 0,
+    recaudado: listaPedidos
+      .filter((p) => p.estado !== 'RECHAZADA')
+      .reduce((suma, p) => suma + Number(p.total || 0), 0),
+  }
+}
 
 const ACCESOS = [
   { to: '/admin', icono: 'bi-speedometer2', etiqueta: 'Dashboard', descripcion: 'Resumen general del sistema' },
@@ -34,23 +62,11 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     let vigente = true
-    Promise.all([
-      pedidosApi.listar(),
-      productosApi.listar({ page: 0, size: 1 }),
-      usuariosApi.listarUsuarios(),
-    ])
-      .then(([pedidos, paginaProductos, usuarios]) => {
+    const cargar = USAR_MOCK ? metricasDesdeListas : metricasDesdeReportes
+    cargar()
+      .then((resultado) => {
         if (!vigente) return
-        const listaPedidos = Array.isArray(pedidos) ? pedidos : []
-        const recaudado = listaPedidos
-          .filter((p) => p.estado !== 'RECHAZADA')
-          .reduce((suma, p) => suma + Number(p.total || 0), 0)
-        setMetricas({
-          compras: listaPedidos.length,
-          productos: paginaProductos?.totalElements ?? 0,
-          usuarios: Array.isArray(usuarios) ? usuarios.length : 0,
-          recaudado,
-        })
+        setMetricas(resultado)
         setError(null)
         setCargando(false)
       })

@@ -44,7 +44,6 @@ function App() {
             <Route path="/categorias/:id" element={<Categorias />} />
             <Route path="/ofertas" element={<Ofertas />} />
             <Route path="/carrito" element={<Carrito />} />
-            <Route path="/checkout" element={<Checkout />} />
             <Route path="/pago-exitoso" element={<PagoExitoso />} />
             <Route path="/pago-error" element={<PagoError />} />
             <Route path="/login" element={<Login />} />
@@ -55,6 +54,7 @@ function App() {
             <Route path="/contacto" element={<Contacto />} />
 
             <Route element={<ProtectedRoute />}>
+              <Route path="/checkout" element={<Checkout />} />
               <Route path="/mis-pedidos" element={<MisPedidos />} />
             </Route>
           </Route>

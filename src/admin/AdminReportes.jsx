@@ -6,12 +6,59 @@ import Loader from '../components/common/Loader.jsx'
 import MensajeError from '../components/common/MensajeError.jsx'
 import * as pedidosApi from '../api/pedidos.js'
 import * as productosApi from '../api/productos.js'
+import * as reportesApi from '../api/reportes.js'
 import * as usuariosApiReal from '../api/usuarios.js'
 import * as usuariosMock from '../utils/mocks/usuarios.mock.js'
 import { formatearPrecioCLP } from '../utils/productoHelpers.js'
 
 const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'false') !== 'false'
 const usuariosApi = USAR_MOCK ? usuariosMock : usuariosApiReal
+
+async function cargarDesdeReportes() {
+  const [resumen, masVendidos, stock, usuarios] = await Promise.all([
+    reportesApi.resumen(),
+    reportesApi.masVendidos(5),
+    reportesApi.stock(),
+    usuariosApi.listarUsuarios(),
+  ])
+  return {
+    totalRecaudado: Number(resumen?.recaudado || 0),
+    mayorStock: stock?.mayorStock || null,
+    menorStock: stock?.menorStock || null,
+    masVendidos,
+    pedidosPorEstado: resumen?.pedidosPorEstado || {},
+    usuarios: Array.isArray(usuarios) ? usuarios : [],
+  }
+}
+
+async function cargarDesdeListas() {
+  const [pedidos, paginaProductos, usuarios] = await Promise.all([
+    pedidosApi.listar(),
+    productosApi.listar({ page: 0, size: 1000 }),
+    usuariosApi.listarUsuarios(),
+  ])
+  const listaPedidos = Array.isArray(pedidos) ? pedidos : []
+  const productos = paginaProductos?.content || []
+  const validos = listaPedidos.filter((p) => p.estado !== 'RECHAZADA')
+  const conteo = {}
+  validos.forEach((p) => (p.items || []).forEach((it) => {
+    if (!conteo[it.productoId]) conteo[it.productoId] = { productoId: it.productoId, nombre: it.nombre, cantidad: 0, total: 0 }
+    conteo[it.productoId].cantidad += it.cantidad
+    conteo[it.productoId].total += Number(it.subtotal || 0)
+  }))
+  const pedidosPorEstado = {}
+  listaPedidos.forEach((p) => {
+    pedidosPorEstado[p.estado] = (pedidosPorEstado[p.estado] || 0) + 1
+  })
+  return {
+    totalRecaudado: validos.reduce((suma, p) => suma + Number(p.total || 0), 0),
+    mayorStock: productos.length ? productos.reduce((a, b) => (b.stock > a.stock ? b : a)) : null,
+    menorStock: productos.length ? productos.reduce((a, b) => (b.stock < a.stock ? b : a)) : null,
+    masVendidos: Object.values(conteo).sort((a, b) => b.cantidad - a.cantidad).slice(0, 5),
+    pedidosPorEstado,
+    usuarios: Array.isArray(usuarios) ? usuarios : [],
+  }
+}
 
 const TIPOS_USUARIO = ['Administrador', 'Vendedor', 'Cliente']
 const ESTADOS = ['PENDIENTE', 'APROBADA', 'DESPACHADA', 'ENTREGADA', 'PAGADA', 'RECHAZADA']
@@ -28,36 +75,11 @@ export default function AdminReportes() {
 
   useEffect(() => {
     let vigente = true
-    Promise.all([
-      pedidosApi.listar(),
-      productosApi.listar({ page: 0, size: 1000 }),
-      usuariosApi.listarUsuarios(),
-    ])
-      .then(([pedidos, paginaProductos, usuarios]) => {
+    const cargar = USAR_MOCK ? cargarDesdeListas : cargarDesdeReportes
+    cargar()
+      .then((resultado) => {
         if (!vigente) return
-        const listaPedidos = Array.isArray(pedidos) ? pedidos : []
-        const productos = paginaProductos?.content || []
-        const validos = listaPedidos.filter((p) => p.estado !== 'RECHAZADA')
-        const totalRecaudado = validos.reduce((suma, p) => suma + Number(p.total || 0), 0)
-        const mayorStock = productos.length ? productos.reduce((a, b) => (b.stock > a.stock ? b : a)) : null
-        const menorStock = productos.length ? productos.reduce((a, b) => (b.stock < a.stock ? b : a)) : null
-
-        const conteo = {}
-        validos.forEach((p) => p.items.forEach((it) => {
-          if (!conteo[it.productoId]) conteo[it.productoId] = { productoId: it.productoId, nombre: it.nombre, cantidad: 0, total: 0 }
-          conteo[it.productoId].cantidad += it.cantidad
-          conteo[it.productoId].total += Number(it.subtotal || 0)
-        }))
-        const masVendidos = Object.values(conteo).sort((a, b) => b.cantidad - a.cantidad).slice(0, 5)
-
-        setDatos({
-          totalRecaudado,
-          mayorStock,
-          menorStock,
-          masVendidos,
-          pedidos: listaPedidos,
-          usuarios: Array.isArray(usuarios) ? usuarios : [],
-        })
+        setDatos(resultado)
         setError(null)
         setCargando(false)
       })
@@ -165,7 +187,7 @@ export default function AdminReportes() {
                 <td>
                   <span className={`badge badge-${estado.toLowerCase()}`}>{ETIQUETA_ESTADO[estado]}</span>
                 </td>
-                <td>{datos.pedidos.filter((p) => p.estado === estado).length}</td>
+                <td>{datos.pedidosPorEstado[estado] || 0}</td>
               </tr>
             ))}
           </tbody>

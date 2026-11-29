@@ -1,7 +1,7 @@
 /**
  * CartProvider — Carrito de compras
  *
- * - Guarda el carrito en el estado de React (sin localStorage de negocio).
+ * - Guarda el carrito en el estado de React.
  * - Valida stock al agregar y al cambiar cantidad.
  * - Limita los productos gratis a MAX_PRODUCTOS_GRATIS por persona.
  * - Muestra un toast ("Producto agregado al carrito ✓").
@@ -15,14 +15,33 @@ import { precioFinal, esGratis } from '../utils/productoHelpers.js'
 
 const MAX_PRODUCTOS_GRATIS = 2
 const DURACION_TOAST_MS = 3000
+const CLAVE_CARRITO = 'ferreteria_carrito'
+
+function leerCarritoGuardado() {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_CARRITO) || '[]')
+    return Array.isArray(guardado) ? guardado : []
+  } catch {
+    return []
+  }
+}
 
 export default function CartProvider({ children }) {
-  const [carrito, setCarrito] = useState([])
+  const [carrito, setCarrito] = useState(leerCarritoGuardado)
   const [toast, setToast] = useState(null)
   const [avisos, setAvisos] = useState([])
   const temporizador = useRef(null)
 
   useEffect(() => () => clearTimeout(temporizador.current), [])
+
+  useEffect(() => {
+    try {
+      if (carrito.length) localStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito))
+      else localStorage.removeItem(CLAVE_CARRITO)
+    } catch {
+      return
+    }
+  }, [carrito])
 
   const mostrarToast = useCallback((mensaje, tipo = 'exito') => {
     setToast({ mensaje, tipo })

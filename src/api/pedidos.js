@@ -16,10 +16,13 @@ export async function mios() {
   if (USAR_MOCK) return mock.mios()
   return extraerLista(await api.get(`${RUTA_BASE}/mios`))
 }
-export async function listar({ estado } = {}) {
+export const TAMANO_LISTA = 500
+
+export async function listar({ estado, size = TAMANO_LISTA } = {}) {
   if (USAR_MOCK) return mock.listar({ estado })
-  const query = estado ? `?estado=${encodeURIComponent(estado)}` : ''
-  return extraerLista(await api.get(`${RUTA_BASE}${query}`))
+  const parametros = new URLSearchParams({ size: String(size), sort: 'fechaCreacion,desc' })
+  if (estado) parametros.set('estado', estado)
+  return extraerLista(await api.get(`${RUTA_BASE}?${parametros}`))
 }
 export async function detalle(id) {
   if (USAR_MOCK) return mock.detalle(id)

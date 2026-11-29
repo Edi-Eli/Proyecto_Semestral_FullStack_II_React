@@ -41,6 +41,29 @@ describe('carrito', () => {
     productosApi.detalle.mockResolvedValue(producto())
   })
 
+  it('conserva el carrito al recargar la página', async () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <CartProvider>
+          <Escenario producto={producto()} />
+        </CartProvider>
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByText('Agregar'))
+    await waitFor(() => expect(screen.getByTestId('cantidad')).toHaveTextContent('1'))
+    unmount()
+
+    render(
+      <MemoryRouter>
+        <CartProvider>
+          <Escenario producto={producto()} />
+        </CartProvider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByTestId('cantidad')).toHaveTextContent('1')
+  })
+
   it('no permite superar el stock disponible', async () => {
     render(
       <MemoryRouter>

@@ -6,7 +6,19 @@ import * as pedidosApi from '../api/pedidos.js'
 import { useAuth } from '../context/authContext.js'
 import { formatearPrecioCLP } from '../utils/productoHelpers.js'
 
-const ESTADOS = ['PENDIENTE', 'APROBADA', 'DESPACHADA', 'ENTREGADA', 'PAGADA', 'RECHAZADA']
+const SIGUIENTES = {
+  PENDIENTE: ['APROBADA', 'RECHAZADA'],
+  APROBADA: ['DESPACHADA', 'RECHAZADA'],
+  DESPACHADA: ['ENTREGADA'],
+  ENTREGADA: ['PAGADA'],
+  PAGADA: [],
+  RECHAZADA: [],
+}
+
+function estadosDisponibles(actual) {
+  return [actual, ...(SIGUIENTES[actual] || [])]
+}
+
 const ETIQUETA_ESTADO = {
   PENDIENTE: 'Pendiente',
   APROBADA: 'Aprobada',
@@ -142,11 +154,11 @@ export default function AdminOrdenes() {
                         <select
                           className="form-select form-select-sm"
                           value={orden.estado}
-                          disabled={cambiandoId === orden.id}
+                          disabled={cambiandoId === orden.id || !(SIGUIENTES[orden.estado] || []).length}
                           aria-label={`Cambiar estado de ${orden.codigo}`}
                           onChange={(evento) => cambiarEstado(orden, evento.target.value)}
                         >
-                          {ESTADOS.map((estado) => (
+                          {estadosDisponibles(orden.estado).map((estado) => (
                             <option key={estado} value={estado}>
                               {ETIQUETA_ESTADO[estado]}
                             </option>

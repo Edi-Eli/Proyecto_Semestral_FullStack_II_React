@@ -20,8 +20,8 @@ const RUTA_BASE = '/api/v1/usuarios'
 const ruta = (run) => `${RUTA_BASE}/${encodeURIComponent(run)}`
 
 /** Lista todos los usuarios (acepta arreglo, página Spring o HATEOAS). */
-export async function listarUsuarios() {
-  return extraerLista(await api.get(RUTA_BASE))
+export async function listarUsuarios({ size = 500 } = {}) {
+  return extraerLista(await api.get(`${RUTA_BASE}?size=${encodeURIComponent(size)}`))
 }
 
 /** Obtiene un usuario por RUN. */
