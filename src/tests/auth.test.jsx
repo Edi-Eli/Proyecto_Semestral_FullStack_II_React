@@ -12,6 +12,7 @@ vi.mock('../api/auth.js', () => ({
   login: vi.fn(),
   registro: vi.fn(),
   logout: vi.fn(),
+  validarSesion: vi.fn(),
   usuarioMinimo: (usuario) => usuario,
 }))
 
@@ -94,5 +95,28 @@ describe('Registro', () => {
     const selectComuna = screen.getByLabelText(/^Comuna/)
     expect(selectComuna.disabled).toBe(false)
     expect(screen.getByRole('option', { name: 'Providencia' })).toBeInTheDocument()
+  })
+})
+
+describe('Sesión persistida', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.clearAllMocks()
+  })
+
+  it('revalida el token guardado contra el backend al recargar', async () => {
+    localStorage.setItem('ferreteria_token', 'token-guardado')
+    localStorage.setItem('ferreteria_usuario', JSON.stringify({ correo: 'maria.torres@gmail.com', tipoUsuario: 'Cliente' }))
+    authApi.validarSesion.mockResolvedValue({ correo: 'maria.torres@gmail.com', tipoUsuario: 'Cliente' })
+
+    renderConProviders(<Login />)
+
+    await waitFor(() => expect(authApi.validarSesion).toHaveBeenCalledTimes(1))
+  })
+
+  it('no consulta el backend si no hay sesión guardada', () => {
+    renderConProviders(<Login />)
+
+    expect(authApi.validarSesion).not.toHaveBeenCalled()
   })
 })

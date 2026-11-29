@@ -41,6 +41,23 @@ export default function AuthProvider({ children }) {
     return () => setHandlerSesionExpirada(null)
   }, [])
 
+  useEffect(() => {
+    if (!leerSesion().token) return undefined
+    let vigente = true
+    authApi
+      .validarSesion()
+      .then((usuarioValidado) => {
+        if (vigente && usuarioValidado) {
+          setUsuario(usuarioValidado)
+          guardarSesion(null, usuarioValidado)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      vigente = false
+    }
+  }, [])
+
   /** Inicia sesión contra la API; guarda token + usuario mínimo. */
   const login = useCallback(async (correo, password) => {
     try {

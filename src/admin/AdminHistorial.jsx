@@ -37,7 +37,7 @@ export default function AdminHistorial() {
     let vigente = true
     usuariosApi
       .obtenerUsuario(id)
-      .then((u) => pedidosApi.porUsuario(u.correo).then((lista) => ({ u, lista })))
+      .then((u) => pedidosApi.porUsuario(USAR_MOCK ? u.correo : u.id).then((lista) => ({ u, lista })))
       .then(({ u, lista }) => {
         if (!vigente) return
         setUsuario(u)
