@@ -238,3 +238,33 @@ footer {
     margin-top: 20px;                                       /* Separación entre las columnas de arriba */
 }
 
+
+.badge-pendiente {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.badge-aprobada {
+  background-color: #0d6efd;
+  color: #fff;
+}
+
+.badge-despachada {
+  background-color: #0dcaf0;
+  color: #212529;
+}
+
+.badge-entregada {
+  background-color: #198754;
+  color: #fff;
+}
+
+.badge-pagada {
+  background-color: #6f42c1;
+  color: #fff;
+}
+
+.badge-rechazada {
+  background-color: #dc3545;
+  color: #fff;
+}
