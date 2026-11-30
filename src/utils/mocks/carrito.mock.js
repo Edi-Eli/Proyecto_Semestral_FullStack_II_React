@@ -1,6 +1,5 @@
 /**
  * Mock del carrito (TEMPORAL)
- * Fuente de productos: catálogo simulado de Sebas (src/api/mock.js).
  */
 import { obtenerProducto } from '../../api/mock.js'
 
@@ -49,5 +48,3 @@ export async function vaciar() {
   items = []
   return { id: 1, items: [] }
 }
-
-export default { obtener, agregar, actualizarCantidad, eliminar, vaciar }

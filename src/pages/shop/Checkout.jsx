@@ -1,10 +1,3 @@
-/**
- * Checkout
- * - Tipo de entrega: RETIRO | DESPACHO.
- * - Método de pago: CONTADO | CUENTA_CORRIENTE (valida saldo/límite).
- * - Mapa Leaflet con radio de cobertura (solo si elige Despacho).
- * - Crea el pedido en la API (el backend/mock valida y descuenta stock).
- */
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { MapContainer, TileLayer, Circle, CircleMarker, Popup } from 'react-leaflet'
@@ -20,7 +13,6 @@ import { esCorreoValido, requerido } from '../../utils/validaciones.js'
 const TIENDA = { lat: -29.9045, lng: -71.2489, nombre: 'Ferretería Los Maestros — La Serena' }
 const RADIO_COBERTURA_KM = 35
 
-// Coordenadas de las comunas de la Región de Coquimbo (zona de despacho).
 const COORDENADAS_COMUNAS = {
   'La Serena': { lat: -29.9045, lng: -71.2489 },
   Coquimbo: { lat: -29.9533, lng: -71.3436 },
@@ -93,7 +85,6 @@ export default function Checkout() {
     setForm(formularioInicial(usuarioActivo))
   }
 
-  // Consulta la cuenta corriente del cliente (mock mientras no hay backend).
   useEffect(() => {
     if (!usuarioActivo) return undefined
     let vigente = true

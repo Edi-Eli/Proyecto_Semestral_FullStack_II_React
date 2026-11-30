@@ -51,11 +51,3 @@ export function marcarLeido(id) {
 export function marcarResuelto(id) {
   return cambiarEstado(id, 'RESUELTO')
 }
-
-export default {
-  enviarMensaje,
-  listarMensajes,
-  cambiarEstado,
-  marcarLeido,
-  marcarResuelto,
-}

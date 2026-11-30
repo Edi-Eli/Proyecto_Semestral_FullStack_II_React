@@ -25,6 +25,8 @@ import AdminOrdenes from './admin/AdminOrdenes.jsx'
 import AdminProductos from './admin/AdminProductos.jsx'
 import AdminCriticos from './admin/AdminCriticos.jsx'
 import AdminCategorias from './admin/AdminCategorias.jsx'
+import AdminSubcategorias from './admin/AdminSubcategorias.jsx'
+import AdminCuentas from './admin/AdminCuentas.jsx'
 import AdminUsuarios from './admin/AdminUsuarios.jsx'
 import AdminHistorial from './admin/AdminHistorial.jsx'
 import AdminReportes from './admin/AdminReportes.jsx'
@@ -83,6 +85,22 @@ function App() {
               element={
                 <RoleRoute roles={['Administrador']}>
                   <AdminCategorias />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="subcategorias"
+              element={
+                <RoleRoute roles={['Administrador']}>
+                  <AdminSubcategorias />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="cuentas"
+              element={
+                <RoleRoute roles={['Administrador']}>
+                  <AdminCuentas />
                 </RoleRoute>
               }
             />

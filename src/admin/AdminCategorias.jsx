@@ -82,7 +82,7 @@ export default function AdminCategorias() {
   }
 
   const editarCategoria = (categoria) => {
-    setForm({ nombre: categoria.nombre, imagen: categoria.imagen || '' })
+    setForm({ nombre: categoria.nombre, imagen: categoria.imagen || categoria.imagenUrl || '' })
     setIdEditar(categoria.id)
     setErrores({})
     setTocado({})
@@ -128,7 +128,7 @@ export default function AdminCategorias() {
       return
     }
 
-    const datos = { nombre: form.nombre.trim(), imagen: form.imagen.trim() }
+    const datos = { nombre: form.nombre.trim(), imagenUrl: form.imagen.trim() }
     try {
       setGuardando(true)
       setErrorAccion(null)

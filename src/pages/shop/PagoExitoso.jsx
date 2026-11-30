@@ -1,6 +1,3 @@
-/**
- * PagoExitoso — Boleta del pedido confirmado
- */
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { formatearPrecioCLP } from '../../utils/productoHelpers.js'

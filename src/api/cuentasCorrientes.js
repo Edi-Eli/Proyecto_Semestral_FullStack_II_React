@@ -3,7 +3,7 @@
  * GET /mia, GET /{clienteId}, GET /{clienteId}/movimientos, POST /, PATCH /{clienteId}/limite,
  * POST /{clienteId}/abonos, GET /resumen-cobros
  */
-import api from './client.js'
+import api, { extraerLista } from './client.js'
 import * as mock from '../utils/mocks/cuentas.mock.js'
 
 const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'false') !== 'false'
@@ -19,7 +19,7 @@ export async function cuenta(clienteId) {
 }
 export async function movimientos(clienteId) {
   if (USAR_MOCK) return mock.movimientos(clienteId)
-  return api.get(`${RUTA_BASE}/${encodeURIComponent(clienteId)}/movimientos`)
+  return extraerLista(await api.get(`${RUTA_BASE}/${encodeURIComponent(clienteId)}/movimientos`))
 }
 export async function abonar(clienteId, monto) {
   if (USAR_MOCK) return mock.abonar(monto)
@@ -35,6 +35,5 @@ export async function ajustarLimite(clienteId, limiteCredito) {
 }
 export async function resumenCobros() {
   if (USAR_MOCK) return mock.resumenCobros()
-  return api.get(`${RUTA_BASE}/resumen-cobros`)
+  return extraerLista(await api.get(`${RUTA_BASE}/resumen-cobros`))
 }
-export default { miCuenta, cuenta, movimientos, abonar, abrir, ajustarLimite, resumenCobros }

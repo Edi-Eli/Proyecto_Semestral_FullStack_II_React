@@ -34,4 +34,3 @@ export function extraerItems(datos) {
   if (Array.isArray(datos.items)) return datos.items
   return extraerLista(datos)
 }
-export default { obtener, agregar, actualizarCantidad, eliminar, vaciar, extraerItems }

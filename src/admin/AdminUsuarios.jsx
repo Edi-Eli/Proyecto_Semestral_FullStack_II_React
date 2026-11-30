@@ -7,6 +7,7 @@ import {
     actualizarUsuario,
     eliminarUsuario,
     cambiarEstado,
+    listarRoles,
 } from "../api/usuarios";
 import { requerido, maxCaracteres, esCorreoValido, validarRun } from "../utils/validaciones";
 
@@ -77,6 +78,20 @@ export default function AdminUsuarios() {
     const [errores, setErrores] = useState({});
     const [tocado, setTocado] = useState({});
     const [enviado, setEnviado] = useState(false);
+    const [tiposUsuario, setTiposUsuario] = useState(TIPOS_USUARIO);
+
+    useEffect(() => {
+        let vigente = true;
+        listarRoles()
+            .then((roles) => {
+                const nombres = (roles || []).map((rol) => rol.nombre).filter(Boolean);
+                if (vigente && nombres.length > 0) setTiposUsuario(nombres);
+            })
+            .catch(() => {});
+        return () => {
+            vigente = false;
+        };
+    }, []);
 
     /** Trae los usuarios desde la API (área A). */
     const cargarUsuarios = useCallback(async () => {
@@ -175,7 +190,6 @@ export default function AdminUsuarios() {
         }
     };
 
-    /** Activa/desactiva un usuario (PATCH /api/v1/usuarios/{run}/estado). */
     const manejarCambiarEstado = async (usuario) => {
         setProcesandoRun(usuario.run);
         setError("");
@@ -409,7 +423,7 @@ export default function AdminUsuarios() {
                                 className={mostrarError("tipoUsuario") ? "input-error" : ""}
                             >
                                 <option value="">Seleccione un tipo de usuario</option>
-                                {TIPOS_USUARIO.map((tipo) => (
+                                {tiposUsuario.map((tipo) => (
                                     <option key={tipo} value={tipo}>
                                         {tipo}
                                     </option>

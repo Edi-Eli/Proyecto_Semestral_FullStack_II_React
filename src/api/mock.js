@@ -45,10 +45,11 @@ let categorias = categoriasIniciales.map((categoria) => ({
   imagenUrl: categoria.imagen,
 }))
 
-const subcategorias = [...subcategoriasIniciales]
+let subcategorias = [...subcategoriasIniciales]
 
 let siguienteId = productos.reduce((max, p) => Math.max(max, p.id), 0) + 1
 let siguienteIdCategoria = categorias.reduce((max, c) => Math.max(max, c.id), 0) + 1
+let siguienteIdSubcategoria = subcategorias.reduce((max, s) => Math.max(max, s.id), 0) + 1
 
 function esperar() {
   return new Promise((resolve) => setTimeout(resolve, LATENCIA_MS))
@@ -125,15 +126,56 @@ export async function listarCategorias() {
   return categorias
 }
 
+function conNombreCategoria(subcategoria) {
+  const categoria = categorias.find((c) => c.id === subcategoria.categoriaId)
+  return { ...subcategoria, categoriaNombre: categoria ? categoria.nombre : '' }
+}
+
 export async function listarSubcategorias(categoriaId) {
   await esperar()
-  if (!categoriaId) return subcategorias
-  return subcategorias.filter((s) => s.categoriaId === Number(categoriaId))
+  const lista = categoriaId
+    ? subcategorias.filter((s) => s.categoriaId === Number(categoriaId))
+    : subcategorias
+  return lista.map(conNombreCategoria)
+}
+
+export async function crearSubcategoria(datos) {
+  await esperar()
+  const subcategoria = {
+    id: siguienteIdSubcategoria++,
+    categoriaId: Number(datos.categoriaId),
+    nombre: datos.nombre,
+  }
+  subcategorias = [...subcategorias, subcategoria]
+  return conNombreCategoria(subcategoria)
+}
+
+export async function actualizarSubcategoria(id, datos) {
+  await esperar()
+  const indice = subcategorias.findIndex((s) => s.id === Number(id))
+  if (indice === -1) return null
+  subcategorias[indice] = {
+    ...subcategorias[indice],
+    categoriaId: Number(datos.categoriaId),
+    nombre: datos.nombre,
+  }
+  return conNombreCategoria(subcategorias[indice])
+}
+
+export async function eliminarSubcategoria(id) {
+  await esperar()
+  if (productos.some((p) => p.subcategoriaId === Number(id))) {
+    const error = new Error('No se puede eliminar la subcategoría porque tiene productos asociados.')
+    error.status = 422
+    throw error
+  }
+  subcategorias = subcategorias.filter((s) => s.id !== Number(id))
+  return true
 }
 
 export async function crearCategoria(datos) {
   await esperar()
-  const imagen = datos.imagen || ''
+  const imagen = datos.imagenUrl ?? datos.imagen ?? ''
   const categoria = { id: siguienteIdCategoria++, nombre: datos.nombre, imagen, imagenUrl: imagen }
   categorias = [...categorias, categoria]
   return categoria
@@ -143,8 +185,12 @@ export async function actualizarCategoria(id, datos) {
   await esperar()
   const indice = categorias.findIndex((c) => c.id === Number(id))
   if (indice === -1) return null
-  categorias[indice] = { ...categorias[indice], ...datos, id: Number(id) }
-  if (datos.imagen !== undefined) categorias[indice].imagenUrl = datos.imagen
+  const imagen = datos.imagenUrl ?? datos.imagen
+  categorias[indice] = { ...categorias[indice], nombre: datos.nombre, id: Number(id) }
+  if (imagen !== undefined) {
+    categorias[indice].imagen = imagen
+    categorias[indice].imagenUrl = imagen
+  }
   return categorias[indice]
 }
 
@@ -154,9 +200,26 @@ export async function eliminarCategoria(id) {
   return true
 }
 
+function conCategoriaDesdeSubcategoria(datos) {
+  const subcategoria = subcategorias.find((s) => s.id === Number(datos.subcategoriaId))
+  if (!subcategoria) return datos
+  const categoria = categorias.find((c) => c.id === subcategoria.categoriaId)
+  return {
+    ...datos,
+    subcategoriaNombre: subcategoria.nombre,
+    categoriaId: subcategoria.categoriaId,
+    categoriaNombre: categoria ? categoria.nombre : '',
+  }
+}
+
 export async function crearProducto(datos) {
   await esperar()
-  const producto = { ...datos, id: siguienteId++, activo: true, imagen: datos.imagen || IMAGEN_FALLBACK }
+  const producto = {
+    ...conCategoriaDesdeSubcategoria(datos),
+    id: siguienteId++,
+    activo: true,
+    imagen: datos.imagen || IMAGEN_FALLBACK,
+  }
   productos = [...productos, producto]
   return producto
 }
@@ -165,7 +228,7 @@ export async function actualizarProducto(id, datos) {
   await esperar()
   const indice = productos.findIndex((p) => p.id === Number(id))
   if (indice === -1) return null
-  productos[indice] = { ...productos[indice], ...datos, id: Number(id) }
+  productos[indice] = { ...productos[indice], ...conCategoriaDesdeSubcategoria(datos), id: Number(id) }
   return productos[indice]
 }
 

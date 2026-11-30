@@ -13,10 +13,12 @@ const FORM_VACIO = {
   codigo: '',
   nombre: '',
   descripcion: '',
+  precioCompra: '',
   precio: '',
   stock: '',
   stockCritico: '',
   categoriaId: '',
+  subcategoriaId: '',
   imagen: '',
 }
 
@@ -40,6 +42,10 @@ function validarCampo(campo, valor) {
       if (v !== '' && !maxCaracteres(v, 500))
         return 'La descripción no puede superar los 500 caracteres.'
       return ''
+    case 'precioCompra':
+      if (!requerido(v)) return 'El precio de compra es requerido.'
+      if (!soloDecimalPositivo(v)) return 'El precio de compra debe ser un número mayor o igual a 0.'
+      return ''
     case 'precio':
       if (!requerido(v)) return 'El precio es requerido.'
       if (!soloDecimalPositivo(v)) return 'El precio debe ser un número mayor o igual a 0.'
@@ -56,6 +62,9 @@ function validarCampo(campo, valor) {
     case 'categoriaId':
       if (!requerido(v)) return 'Debe seleccionar una categoría.'
       return ''
+    case 'subcategoriaId':
+      if (!requerido(v)) return 'Debe seleccionar una subcategoría.'
+      return ''
     default:
       return ''
   }
@@ -66,6 +75,7 @@ export default function AdminProductos() {
   const esAdmin = tieneRol('Administrador')
   const [productos, setProductos] = useState([])
   const [categorias, setCategorias] = useState([])
+  const [subcategoriasCargadas, setSubcategoriasCargadas] = useState({ categoriaId: '', lista: [] })
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [errorAccion, setErrorAccion] = useState(null)
@@ -101,6 +111,28 @@ export default function AdminProductos() {
     }
   }, [recargar])
 
+  useEffect(() => {
+    const categoriaId = form.categoriaId
+    if (!categoriaId) return undefined
+    let vigente = true
+    productosApi
+      .listarSubcategorias(categoriaId)
+      .then((lista) => {
+        if (vigente) setSubcategoriasCargadas({ categoriaId, lista: lista || [] })
+      })
+      .catch((err) => {
+        if (vigente) setErrorAccion(err.message)
+      })
+    return () => {
+      vigente = false
+    }
+  }, [form.categoriaId])
+
+  const subcategorias =
+    form.categoriaId && subcategoriasCargadas.categoriaId === form.categoriaId
+      ? subcategoriasCargadas.lista
+      : []
+
   function reintentar() {
     setError(null)
     setCargando(true)
@@ -112,6 +144,15 @@ export default function AdminProductos() {
 
   const handleChange = (campo) => (evento) => {
     const valor = evento.target.value
+    if (campo === 'categoriaId') {
+      setForm((anterior) => ({ ...anterior, categoriaId: valor, subcategoriaId: '' }))
+      setErrores((anterior) => ({
+        ...anterior,
+        categoriaId: validarCampo('categoriaId', valor),
+        subcategoriaId: validarCampo('subcategoriaId', ''),
+      }))
+      return
+    }
     setForm((anterior) => ({ ...anterior, [campo]: valor }))
     setErrores((anterior) => ({ ...anterior, [campo]: validarCampo(campo, valor) }))
   }
@@ -133,11 +174,13 @@ export default function AdminProductos() {
     setForm({
       codigo: producto.codigo,
       nombre: producto.nombre,
-      descripcion: producto.descripcion,
+      descripcion: producto.descripcion || '',
+      precioCompra: producto.precioCompra != null ? String(producto.precioCompra) : '',
       precio: String(producto.precio),
       stock: String(producto.stock),
       stockCritico: String(producto.stockCritico),
-      categoriaId: String(producto.categoriaId),
+      categoriaId: producto.categoriaId != null ? String(producto.categoriaId) : '',
+      subcategoriaId: producto.subcategoriaId != null ? String(producto.subcategoriaId) : '',
       imagen: producto.imagen || '',
     })
     setIdEditar(producto.id)
@@ -174,17 +217,22 @@ export default function AdminProductos() {
 
     if (Object.values(nuevosErrores).some((m) => m !== '')) return
 
+    const original = idEditar !== null ? productos.find((p) => p.id === idEditar) : null
+
     const producto = {
       codigo: form.codigo.trim(),
       nombre: form.nombre.trim(),
       descripcion: form.descripcion.trim(),
+      subcategoriaId: Number(form.subcategoriaId),
+      precioCompra: Number(form.precioCompra.replace(',', '.')),
       precio: Number(form.precio.replace(',', '.')),
       stock: Number(form.stock),
       stockCritico: form.stockCritico.trim() === '' ? 0 : Number(form.stockCritico),
-      categoriaId: Number(form.categoriaId),
       imagen: form.imagen.trim(),
-      enOferta: false,
-      precioOferta: 0,
+      marca: original?.marca ?? null,
+      unidad: original?.unidad ?? null,
+      enOferta: original ? Boolean(original.enOferta) : false,
+      precioOferta: original?.precioOferta ?? null,
     }
 
     try {
@@ -338,6 +386,21 @@ export default function AdminProductos() {
                 </div>
 
                 <div className="campo-form">
+                  <label htmlFor="precio-compra-producto">Precio de compra</label>
+                  <input
+                    type="text"
+                    id="precio-compra-producto"
+                    inputMode="decimal"
+                    placeholder="0"
+                    value={form.precioCompra}
+                    onChange={handleChange('precioCompra')}
+                    onBlur={handleBlur('precioCompra')}
+                    className={mostrarError('precioCompra') ? 'input-error' : ''}
+                  />
+                  <p className="mensaje-error">{mostrarError('precioCompra')}</p>
+                </div>
+
+                <div className="campo-form">
                   <label htmlFor="precio-producto">Precio</label>
                   <input
                     type="text"
@@ -399,6 +462,28 @@ export default function AdminProductos() {
                     ))}
                   </select>
                   <p className="mensaje-error">{mostrarError('categoriaId')}</p>
+                </div>
+
+                <div className="campo-form">
+                  <label htmlFor="subcategoria-producto">Subcategoría</label>
+                  <select
+                    id="subcategoria-producto"
+                    value={form.subcategoriaId}
+                    onChange={handleChange('subcategoriaId')}
+                    onBlur={handleBlur('subcategoriaId')}
+                    disabled={!form.categoriaId}
+                    className={mostrarError('subcategoriaId') ? 'input-error' : ''}
+                  >
+                    <option value="">
+                      {form.categoriaId ? 'Seleccione una subcategoría' : 'Primero elija una categoría'}
+                    </option>
+                    {subcategorias.map((subcategoria) => (
+                      <option key={subcategoria.id} value={subcategoria.id}>
+                        {subcategoria.nombre}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mensaje-error">{mostrarError('subcategoriaId')}</p>
                 </div>
 
                 <div className="campo-form">

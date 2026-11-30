@@ -26,5 +26,3 @@ export async function obtenerUsuario(run) {
   if (!u) { const e = new Error('Usuario no encontrado.'); e.status = 404; throw e }
   return sinPassword(u)
 }
-
-export default { listarUsuarios, obtenerUsuario }

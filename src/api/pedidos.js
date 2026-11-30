@@ -1,6 +1,6 @@
 /**
  * API de Pedidos
- * POST /api/v1/pedidos, GET /mios, GET ?estado, GET/{id}, PUT/{id}/estado, GET/{id}/boleta, GET/usuario/{usuarioId}
+ * POST /api/v1/pedidos, GET /mios, GET ?estado, PUT/{id}/estado, GET/{id}/boleta, GET/usuario/{usuarioId}
  */
 import api, { extraerLista } from './client.js'
 import * as mock from '../utils/mocks/pedidos.mock.js'
@@ -24,10 +24,6 @@ export async function listar({ estado, size = TAMANO_LISTA } = {}) {
   if (estado) parametros.set('estado', estado)
   return extraerLista(await api.get(`${RUTA_BASE}?${parametros}`))
 }
-export async function detalle(id) {
-  if (USAR_MOCK) return mock.detalle(id)
-  return api.get(`${RUTA_BASE}/${id}`)
-}
 export async function cambiarEstado(id, estado) {
   if (USAR_MOCK) return mock.cambiarEstado(id, estado)
   return api.put(`${RUTA_BASE}/${id}/estado`, { estado })
@@ -40,4 +36,3 @@ export async function porUsuario(usuarioId) {
   if (USAR_MOCK) return mock.porUsuario(usuarioId)
   return extraerLista(await api.get(`${RUTA_BASE}/usuario/${encodeURIComponent(usuarioId)}`))
 }
-export default { crear, mios, listar, detalle, cambiarEstado, boleta, porUsuario }

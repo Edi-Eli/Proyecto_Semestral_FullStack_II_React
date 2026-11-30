@@ -82,7 +82,5 @@ export async function ajustarLimite(limite) {
 
 export async function resumenCobros() {
   await esperar()
-  return [{ clienteId: CUENTA.clienteId, saldo: CUENTA.saldoActual, limite: CUENTA.limiteCredito }]
+  return CUENTA.saldoActual > 0 ? [{ ...resumen(), clienteNombre: 'Cliente demo' }] : []
 }
-
-export default { miCuenta, cuenta, movimientos, abonar, abrir, ajustarLimite, resumenCobros, registrarCargo }

@@ -58,6 +58,21 @@ export async function listarSubcategorias(categoriaId) {
   return extraerLista(await api.get(construirQuery('/api/v1/subcategorias', { categoriaId })))
 }
 
+export async function crearSubcategoria(datos) {
+  if (USAR_MOCK) return mock.crearSubcategoria(datos)
+  return api.post('/api/v1/subcategorias', datos)
+}
+
+export async function actualizarSubcategoria(id, datos) {
+  if (USAR_MOCK) return mock.actualizarSubcategoria(id, datos)
+  return api.put(`/api/v1/subcategorias/${id}`, datos)
+}
+
+export async function eliminarSubcategoria(id) {
+  if (USAR_MOCK) return mock.eliminarSubcategoria(id)
+  return api.delete(`/api/v1/subcategorias/${id}`)
+}
+
 export async function crearCategoria(datos) {
   if (USAR_MOCK) return mock.crearCategoria(datos)
   return api.post('/api/v1/categorias', datos)
@@ -91,22 +106,4 @@ export async function eliminarProducto(id) {
 export async function actualizarStock(id, datos) {
   if (USAR_MOCK) return mock.actualizarStock(id, datos)
   return api.patch(`/api/v1/productos/${id}/stock`, datos)
-}
-
-export const usarMock = USAR_MOCK
-
-export default {
-  listar,
-  detalle,
-  listarOfertas,
-  listarCriticos,
-  listarCategorias,
-  listarSubcategorias,
-  crearCategoria,
-  actualizarCategoria,
-  eliminarCategoria,
-  crearProducto,
-  actualizarProducto,
-  eliminarProducto,
-  actualizarStock,
 }

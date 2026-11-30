@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import * as pedidosApi from '../../api/pedidos.js'
 import { formatearPrecioCLP } from '../../utils/productoHelpers.js'
 
 const ETIQUETA_ENTREGA = { RETIRO: 'Retiro en tienda', DESPACHO: 'Despacho a domicilio' }
@@ -16,11 +18,30 @@ function formatearFecha(fecha) {
   })
 }
 
-export default function BoletaModal({ orden, onCerrar }) {
-  if (!orden) return null
+export default function BoletaModal({ orden: resumen, onCerrar }) {
+  const [boleta, setBoleta] = useState({ id: null, datos: null })
+  const ordenId = resumen?.id
 
+  useEffect(() => {
+    if (ordenId == null) return undefined
+    let vigente = true
+    pedidosApi
+      .boleta(ordenId)
+      .then((datos) => {
+        if (vigente && datos) setBoleta({ id: ordenId, datos })
+      })
+      .catch(() => {})
+    return () => {
+      vigente = false
+    }
+  }, [ordenId])
+
+  if (!resumen) return null
+
+  const orden = boleta.id === ordenId && boleta.datos ? { ...resumen, ...boleta.datos } : resumen
   const esDespacho = orden.tipoEntrega === 'DESPACHO'
   const direccion = orden.direccion || {}
+  const cliente = orden.cliente || {}
 
   return (
     <div className="modal-overlay" onClick={onCerrar}>
@@ -35,17 +56,23 @@ export default function BoletaModal({ orden, onCerrar }) {
         <p><strong>Nro:</strong> #{orden.nro}</p>
         <p><strong>Fecha:</strong> {formatearFecha(orden.fecha)}</p>
         <p>
-          <strong>Cliente:</strong> {orden.cliente.nombre} {orden.cliente.apellidos} (
-          {orden.cliente.correo})
+          <strong>Cliente:</strong> {cliente.nombre} {cliente.apellidos} ({cliente.correo})
         </p>
         <p>
           <strong>Tipo de entrega:</strong> {ETIQUETA_ENTREGA[orden.tipoEntrega] || orden.tipoEntrega}
         </p>
         {esDespacho ? (
           <p>
-            <strong>Dirección:</strong> {direccion.calle}
-            {direccion.depto ? `, Depto ${direccion.depto}` : ''}, {direccion.comuna}, {direccion.region}
-            {direccion.indicaciones ? ` (${direccion.indicaciones})` : ''}
+            <strong>Dirección:</strong>{' '}
+            {direccion.calle ? (
+              <>
+                {direccion.calle}
+                {direccion.depto ? `, Depto ${direccion.depto}` : ''}, {direccion.comuna}, {direccion.region}
+                {direccion.indicaciones ? ` (${direccion.indicaciones})` : ''}
+              </>
+            ) : (
+              'Cargando...'
+            )}
           </p>
         ) : (
           <p><strong>Retiro en:</strong> Ferretería Los Maestros — La Serena</p>
@@ -68,7 +95,7 @@ export default function BoletaModal({ orden, onCerrar }) {
             </tr>
           </thead>
           <tbody>
-            {orden.items.map((item) => (
+            {(orden.items || []).map((item) => (
               <tr key={item.productoId}>
                 <td>{item.nombre}</td>
                 <td>{item.cantidad}</td>

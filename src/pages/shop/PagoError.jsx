@@ -1,6 +1,3 @@
-/**
- * PagoError — Error al procesar el pedido
- */
 import { Link, useLocation } from 'react-router-dom'
 import { formatearPrecioCLP } from '../../utils/productoHelpers.js'
 

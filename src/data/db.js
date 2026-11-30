@@ -301,54 +301,6 @@ export const usuariosIniciales = [
   },
 ];
 
-export const ordenesIniciales = [
-  {
-    id: 1,
-    codigo: 'ORDER2024070501',
-    nro: '2024070501',
-    usuarioId: 'maria.torres@gmail.com',
-    cliente: { nombre: 'Maria', apellidos: 'Torres Silva', correo: 'maria.torres@gmail.com' },
-    direccion: { calle: 'Pasaje Las Flores 8', depto: '', region: 'Región Metropolitana de Santiago', comuna: 'Providencia' },
-    items: [
-      { productoId: 1, nombre: 'Cemento Polpaico gris 25KG', precio: 5490, cantidad: 2, subtotal: 10980 },
-      { productoId: 7, nombre: 'Ladrillo fiscal N°5', precio: 380, cantidad: 10, subtotal: 3800 },
-    ],
-    total: 14780,
-    fecha: '2024-07-05T10:30:00',
-    estado: 'Completada',
-  },
-  {
-    id: 2,
-    codigo: 'ORDER2024071502',
-    nro: '2024071502',
-    usuarioId: 'carlos.rojas@duoc.cl',
-    cliente: { nombre: 'Carlos', apellidos: 'Rojas Diaz', correo: 'carlos.rojas@duoc.cl' },
-    direccion: { calle: 'Av. Collao 1550', depto: '105', region: 'Región del Biobío', comuna: 'Concepción' },
-    items: [
-      { productoId: 15, nombre: '13 En 1 Destornillador', precio: 19990, cantidad: 1, subtotal: 19990 },
-      { productoId: 3, nombre: 'Mortero Cola Cerámica 25KG', precio: 5200, cantidad: 3, subtotal: 15600 },
-    ],
-    total: 35590,
-    fecha: '2024-07-15T15:45:00',
-    estado: 'Completada',
-  },
-  {
-    id: 3,
-    codigo: 'ORDER2024080103',
-    nro: '2024080103',
-    usuarioId: 'jose.fernandez@gmail.com',
-    cliente: { nombre: 'Jose', apellidos: 'Fernandez Soto', correo: 'jose.fernandez@gmail.com' },
-    direccion: { calle: 'Villa Los Volcanes 210', depto: '', region: 'Región Metropolitana de Santiago', comuna: 'Maipú' },
-    items: [
-      { productoId: 12, nombre: 'Esmeril Angular Electrico', precio: 45990, cantidad: 1, subtotal: 45990 },
-      { productoId: 18, nombre: 'Set de Alicates Universal', precio: 30000, cantidad: 1, subtotal: 30000 },
-    ],
-    total: 75990,
-    fecha: '2024-08-01T12:00:00',
-    estado: 'Pendiente',
-  },
-];
-
 export const blogsIniciales = [
   {
     id: 1,

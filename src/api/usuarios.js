@@ -29,6 +29,10 @@ export async function obtenerUsuario(run) {
   return api.get(ruta(run))
 }
 
+export async function listarRoles() {
+  return extraerLista(await api.get('/api/v1/roles'))
+}
+
 /** Crea un usuario nuevo. */
 export async function crearUsuario(datos) {
   return api.post(RUTA_BASE, datos)
@@ -51,13 +55,4 @@ export async function eliminarUsuario(run) {
  */
 export async function cambiarEstado(run, activo) {
   return api.patch(`${ruta(run)}/estado`, { activo: Boolean(activo) })
-}
-
-export default {
-  listarUsuarios,
-  obtenerUsuario,
-  crearUsuario,
-  actualizarUsuario,
-  eliminarUsuario,
-  cambiarEstado,
 }

@@ -27,7 +27,7 @@ import { actualizarUsuario } from '../api/usuarios.js'
 export default function AuthProvider({ children }) {
   // AuthProvider vive dentro de CartProvider (ver AppProviders) para poder
   // limpiar el carrito al cerrar sesión.
-  const { limpiarCarrito } = useCart()
+  const { limpiarCarrito, sincronizarConServidor } = useCart()
 
   const [usuario, setUsuario] = useState(() => leerSesion().usuario)
   const [token, setToken] = useState(() => leerSesion().token)
@@ -50,13 +50,14 @@ export default function AuthProvider({ children }) {
         if (vigente && usuarioValidado) {
           setUsuario(usuarioValidado)
           guardarSesion(null, usuarioValidado)
+          sincronizarConServidor()
         }
       })
       .catch(() => {})
     return () => {
       vigente = false
     }
-  }, [])
+  }, [sincronizarConServidor])
 
   /** Inicia sesión contra la API; guarda token + usuario mínimo. */
   const login = useCallback(async (correo, password) => {
@@ -64,11 +65,12 @@ export default function AuthProvider({ children }) {
       const { token: nuevoToken, usuario: nuevoUsuario } = await authApi.login(correo, password)
       setUsuario(nuevoUsuario)
       setToken(nuevoToken)
+      sincronizarConServidor()
       return { ok: true, usuario: nuevoUsuario }
     } catch (error) {
       return { ok: false, mensaje: error.message || 'No se pudo iniciar sesión.' }
     }
-  }, [])
+  }, [sincronizarConServidor])
 
   /** Cierra sesión: borra token/usuario (cliente) y vacía el carrito. */
   const logout = useCallback(() => {
@@ -88,12 +90,13 @@ export default function AuthProvider({ children }) {
       if (nuevoToken) {
         setToken(nuevoToken)
         setUsuario(nuevoUsuario)
+        sincronizarConServidor()
       }
       return { ok: true, usuario: nuevoUsuario, autenticado: Boolean(nuevoToken) }
     } catch (error) {
       return { ok: false, mensaje: error.message || 'No se pudo registrar el usuario.' }
     }
-  }, [])
+  }, [sincronizarConServidor])
 
   /**
    * Actualiza el perfil del usuario autenticado (usado por AdminPerfil).

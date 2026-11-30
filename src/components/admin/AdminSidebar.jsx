@@ -33,6 +33,16 @@ function AdminSidebar() {
           </NavLink>
         )}
         {esAdmin && (
+          <NavLink to="/admin/subcategorias" className={linkClase}>
+            <i className="bi bi-diagram-3"></i> Subcategorías
+          </NavLink>
+        )}
+        {esAdmin && (
+          <NavLink to="/admin/cuentas" className={linkClase}>
+            <i className="bi bi-wallet2"></i> Cuentas corrientes
+          </NavLink>
+        )}
+        {esAdmin && (
           <NavLink to="/admin/usuarios" className={linkClase}>
             <i className="bi bi-people"></i> Usuarios
           </NavLink>

@@ -1,21 +1,28 @@
-/**
- * CartProvider — Carrito de compras
- *
- * - Guarda el carrito en el estado de React.
- * - Valida stock al agregar y al cambiar cantidad.
- * - Limita los productos gratis a MAX_PRODUCTOS_GRATIS por persona.
- * - Muestra un toast ("Producto agregado al carrito ✓").
- * - `refrescarPrecios()` re-consulta precio/stock vigentes desde la API.
- */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CartContext from './cartContext.js'
 import Toast from '../components/common/Toast.jsx'
-import * as productosApi from '../api/productos.js'
+import * as carritoApi from '../api/carrito.js'
+import { leerSesion } from '../api/client.js'
 import { precioFinal, esGratis } from '../utils/productoHelpers.js'
 
 const MAX_PRODUCTOS_GRATIS = 2
 const DURACION_TOAST_MS = 3000
 const CLAVE_CARRITO = 'ferreteria_carrito'
+
+function haySesion() {
+  return Boolean(leerSesion().token)
+}
+
+function itemDesdeServidor(item) {
+  return {
+    productoId: Number(item.productoId),
+    nombre: item.nombre,
+    precio: Number(item.precio ?? 0),
+    imagen: item.imagen,
+    stock: Number(item.stock ?? 0),
+    cantidad: Number(item.cantidad ?? 0),
+  }
+}
 
 function leerCarritoGuardado() {
   try {
@@ -29,10 +36,14 @@ function leerCarritoGuardado() {
 export default function CartProvider({ children }) {
   const [carrito, setCarrito] = useState(leerCarritoGuardado)
   const [toast, setToast] = useState(null)
-  const [avisos, setAvisos] = useState([])
   const temporizador = useRef(null)
+  const carritoActual = useRef(carrito)
 
   useEffect(() => () => clearTimeout(temporizador.current), [])
+
+  useEffect(() => {
+    carritoActual.current = carrito
+  }, [carrito])
 
   useEffect(() => {
     try {
@@ -54,7 +65,48 @@ export default function CartProvider({ children }) {
     setToast(null)
   }, [])
 
-  /** Agrega un producto al carrito validando stock y límite de gratis. */
+  const aplicarCarritoServidor = useCallback((datos) => {
+    setCarrito(carritoApi.extraerItems(datos).map(itemDesdeServidor))
+  }, [])
+
+  const enviarAlServidor = useCallback(
+    (peticion) => {
+      if (!haySesion()) return
+      peticion().catch((error) => {
+        mostrarToast(error.message || 'No se pudo actualizar el carrito.', 'error')
+        carritoApi
+          .obtener()
+          .then(aplicarCarritoServidor)
+          .catch(() => {})
+      })
+    },
+    [aplicarCarritoServidor, mostrarToast],
+  )
+
+  const sincronizarConServidor = useCallback(async () => {
+    if (!haySesion()) return
+    try {
+      const remotos = carritoApi.extraerItems(await carritoApi.obtener())
+      let rechazados = 0
+      for (const local of carritoActual.current) {
+        const remoto = remotos.find((i) => Number(i.productoId) === local.productoId)
+        const faltante = local.cantidad - (remoto ? Number(remoto.cantidad) : 0)
+        if (faltante <= 0) continue
+        try {
+          await carritoApi.agregar(local.productoId, faltante)
+        } catch {
+          rechazados += 1
+        }
+      }
+      aplicarCarritoServidor(await carritoApi.obtener())
+      if (rechazados > 0) {
+        mostrarToast('Algunos productos no se agregaron por falta de stock.', 'error')
+      }
+    } catch {
+      return
+    }
+  }, [aplicarCarritoServidor, mostrarToast])
+
   const agregarAlCarrito = useCallback(
     (producto, cantidad = 1) => {
       const cantidadFinal = Math.max(1, Number(cantidad) || 1)
@@ -91,13 +143,13 @@ export default function CartProvider({ children }) {
           ? carrito.map((i) => (i.productoId === producto.id ? item : i))
           : [...carrito, item],
       )
+      enviarAlServidor(() => carritoApi.agregar(producto.id, cantidadFinal))
       mostrarToast('Producto agregado al carrito ✓')
       return true
     },
-    [carrito, mostrarToast],
+    [carrito, mostrarToast, enviarAlServidor],
   )
 
-  /** Cambia la cantidad de un item respetando stock y límite de gratis. */
   const cambiarCantidad = useCallback(
     (id, nuevaCantidad) => {
       const numero = Number(nuevaCantidad)
@@ -106,6 +158,7 @@ export default function CartProvider({ children }) {
 
       if (numero <= 0) {
         setCarrito(carrito.filter((i) => i.productoId !== Number(id)))
+        enviarAlServidor(() => carritoApi.eliminar(Number(id)))
         return
       }
       if (item.precio === 0 && numero > MAX_PRODUCTOS_GRATIS) {
@@ -117,56 +170,23 @@ export default function CartProvider({ children }) {
         return
       }
       setCarrito(carrito.map((i) => (i.productoId === Number(id) ? { ...i, cantidad: numero } : i)))
+      enviarAlServidor(() => carritoApi.actualizarCantidad(Number(id), numero))
     },
-    [carrito, mostrarToast],
+    [carrito, mostrarToast, enviarAlServidor],
   )
 
   const eliminarDelCarrito = useCallback(
-    (id) => setCarrito((prev) => prev.filter((i) => i.productoId !== Number(id))),
-    [],
+    (id) => {
+      setCarrito((prev) => prev.filter((i) => i.productoId !== Number(id)))
+      enviarAlServidor(() => carritoApi.eliminar(Number(id)))
+    },
+    [enviarAlServidor],
   )
 
   const limpiarCarrito = useCallback(() => {
     setCarrito([])
-    setAvisos([])
-  }, [])
-
-  /** Re-consulta precio/stock vigentes de los items del carrito. */
-  const refrescarPrecios = useCallback(async () => {
-    if (carrito.length === 0) {
-      setAvisos([])
-      return []
-    }
-    const resultados = await Promise.all(
-      carrito.map(async (item) => {
-        try {
-          const producto = await productosApi.detalle(item.productoId)
-          if (!producto) return { item, cambio: null }
-          const precio = precioFinal(producto)
-          const stock = Number(producto.stock ?? 0)
-          const cambio =
-            precio !== item.precio || stock !== item.stock
-              ? {
-                  productoId: item.productoId,
-                  nombre: item.nombre,
-                  precioAnterior: item.precio,
-                  precioNuevo: precio,
-                  stockAnterior: item.stock,
-                  stockNuevo: stock,
-                }
-              : null
-          const cantidad = stock > 0 ? Math.min(item.cantidad, stock) : item.cantidad
-          return { item: { ...item, precio, stock, cantidad }, cambio }
-        } catch {
-          return { item, cambio: null }
-        }
-      }),
-    )
-    setCarrito(resultados.map((r) => r.item))
-    const cambios = resultados.map((r) => r.cambio).filter(Boolean)
-    setAvisos(cambios)
-    return cambios
-  }, [carrito])
+    enviarAlServidor(() => carritoApi.vaciar())
+  }, [enviarAlServidor])
 
   const totalCarrito = useMemo(
     () => carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0),
@@ -186,13 +206,9 @@ export default function CartProvider({ children }) {
         cambiarCantidad,
         eliminarDelCarrito,
         limpiarCarrito,
-        refrescarPrecios,
+        sincronizarConServidor,
         totalCarrito,
         cantidadTotalItems,
-        toast,
-        mostrarToast,
-        cerrarToast,
-        avisos,
       }}
     >
       {children}

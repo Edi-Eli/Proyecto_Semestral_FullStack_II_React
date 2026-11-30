@@ -1,6 +1,5 @@
 /**
  * Mock de pedidos (TEMPORAL)
- * Fuente de productos/stock: catálogo simulado de Sebas (src/api/mock.js).
  */
 import { obtenerProducto, actualizarStock } from '../../api/mock.js'
 import { registrarCargo } from './cuentas.mock.js'
@@ -74,5 +73,3 @@ export async function porUsuario(usuarioId) {
   const clave = String(usuarioId)
   return PEDIDOS.filter((p) => String(p.usuarioId) === clave || p.cliente?.correo === clave).map((p) => ({ ...p }))
 }
-
-export default { crear, mios, listar, detalle, cambiarEstado, boleta, porUsuario }

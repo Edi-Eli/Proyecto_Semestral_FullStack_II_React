@@ -19,6 +19,7 @@ const RUTAS = {
   login: '/api/v1/auth/login',
   registro: '/api/v1/auth/registro',
   sesion: '/api/v1/auth/sesion',
+  logout: '/api/v1/auth/logout',
 }
 
 /**
@@ -86,9 +87,8 @@ export async function validarSesion() {
 
 /** Cierra la sesión en el cliente (borra token y usuario del almacenamiento). */
 export function logout() {
+  if (leerSesion().token) {
+    api.post(RUTAS.logout, undefined, { ignorar401: true }).catch(() => {})
+  }
   limpiarSesion()
 }
-
-export { leerSesion }
-
-export default { login, registro, validarSesion, logout, leerSesion, usuarioMinimo }

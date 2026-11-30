@@ -1,6 +1,3 @@
-/**
- * AdminReportes — Métricas del negocio
- */
 import { useEffect, useState } from 'react'
 import Loader from '../components/common/Loader.jsx'
 import MensajeError from '../components/common/MensajeError.jsx'
@@ -15,9 +12,10 @@ const USAR_MOCK = (import.meta.env.VITE_USAR_MOCK ?? 'false') !== 'false'
 const usuariosApi = USAR_MOCK ? usuariosMock : usuariosApiReal
 
 async function cargarDesdeReportes() {
-  const [resumen, masVendidos, stock, usuarios] = await Promise.all([
+  const [resumen, masVendidos, topClientes, stock, usuarios] = await Promise.all([
     reportesApi.resumen(),
     reportesApi.masVendidos(5),
+    reportesApi.topClientes(5),
     reportesApi.stock(),
     usuariosApi.listarUsuarios(),
   ])
@@ -26,9 +24,30 @@ async function cargarDesdeReportes() {
     mayorStock: stock?.mayorStock || null,
     menorStock: stock?.menorStock || null,
     masVendidos,
+    topClientes,
     pedidosPorEstado: resumen?.pedidosPorEstado || {},
     usuarios: Array.isArray(usuarios) ? usuarios : [],
   }
+}
+
+function topClientesDesdePedidos(pedidos) {
+  const porCliente = {}
+  pedidos.forEach((p) => {
+    const clave = p.usuarioId ?? p.cliente?.correo
+    if (clave == null) return
+    if (!porCliente[clave]) {
+      porCliente[clave] = {
+        usuarioId: clave,
+        nombre: p.cliente ? `${p.cliente.nombre} ${p.cliente.apellidos || ''}`.trim() : String(clave),
+        correo: p.cliente?.correo || '',
+        cantidadPedidos: 0,
+        total: 0,
+      }
+    }
+    porCliente[clave].cantidadPedidos += 1
+    porCliente[clave].total += Number(p.total || 0)
+  })
+  return Object.values(porCliente).sort((a, b) => b.total - a.total).slice(0, 5)
 }
 
 async function cargarDesdeListas() {
@@ -55,6 +74,7 @@ async function cargarDesdeListas() {
     mayorStock: productos.length ? productos.reduce((a, b) => (b.stock > a.stock ? b : a)) : null,
     menorStock: productos.length ? productos.reduce((a, b) => (b.stock < a.stock ? b : a)) : null,
     masVendidos: Object.values(conteo).sort((a, b) => b.cantidad - a.cantidad).slice(0, 5),
+    topClientes: topClientesDesdePedidos(validos),
     pedidosPorEstado,
     usuarios: Array.isArray(usuarios) ? usuarios : [],
   }
@@ -151,6 +171,29 @@ export default function AdminReportes() {
                   <td>{item.nombre}</td>
                   <td>{item.cantidad}</td>
                   <td>{formatearPrecioCLP(item.total)}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="seccion-tabla">
+        <h2>Mejores clientes</h2>
+        <table className="tabla-admin">
+          <thead>
+            <tr><th>Cliente</th><th>Correo</th><th>Pedidos</th><th>Total comprado</th></tr>
+          </thead>
+          <tbody>
+            {datos.topClientes.length === 0 ? (
+              <tr><td colSpan="4">Sin compras registradas.</td></tr>
+            ) : (
+              datos.topClientes.map((cliente) => (
+                <tr key={cliente.usuarioId}>
+                  <td>{cliente.nombre}</td>
+                  <td>{cliente.correo}</td>
+                  <td>{cliente.cantidadPedidos}</td>
+                  <td>{formatearPrecioCLP(cliente.total)}</td>
                 </tr>
               ))
             )}

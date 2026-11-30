@@ -6,6 +6,7 @@ import AuthProvider from '../context/AuthProvider.jsx'
 import Login from '../pages/shop/Login.jsx'
 import Registro from '../pages/shop/Registro.jsx'
 import * as authApi from '../api/auth.js'
+import * as carritoApi from '../api/carrito.js'
 
 
 vi.mock('../api/auth.js', () => ({
@@ -14,6 +15,15 @@ vi.mock('../api/auth.js', () => ({
   logout: vi.fn(),
   validarSesion: vi.fn(),
   usuarioMinimo: (usuario) => usuario,
+}))
+
+vi.mock('../api/carrito.js', () => ({
+  obtener: vi.fn(() => Promise.resolve({ items: [] })),
+  agregar: vi.fn(() => Promise.resolve({ items: [] })),
+  actualizarCantidad: vi.fn(() => Promise.resolve({ items: [] })),
+  eliminar: vi.fn(() => Promise.resolve({ items: [] })),
+  vaciar: vi.fn(() => Promise.resolve({ items: [] })),
+  extraerItems: (datos) => datos?.items ?? [],
 }))
 
 function renderConProviders(ui) {
@@ -73,6 +83,28 @@ describe('Login', () => {
     await waitFor(() => expect(authApi.login).toHaveBeenCalledTimes(1))
     expect(authApi.login).toHaveBeenCalledWith('eduardo@duoc.cl', '1234')
   })
+
+  it('al iniciar sesión sincroniza el carrito con el backend', async () => {
+    authApi.login.mockImplementation(async () => {
+      localStorage.setItem('ferreteria_token', 'token-de-prueba')
+      return {
+        token: 'token-de-prueba',
+        usuario: { run: '19011022k', nombre: 'Eduardo', correo: 'eduardo@duoc.cl', tipoUsuario: 'Cliente' },
+      }
+    })
+
+    renderConProviders(<Login />)
+
+    fireEvent.change(screen.getByLabelText(/Correo/), {
+      target: { value: 'eduardo@duoc.cl' },
+    })
+    fireEvent.change(screen.getByLabelText(/Contraseña/), {
+      target: { value: '1234' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Ingresar/ }))
+
+    await waitFor(() => expect(carritoApi.obtener).toHaveBeenCalled())
+  })
 })
 
 describe('Registro', () => {
@@ -112,11 +144,13 @@ describe('Sesión persistida', () => {
     renderConProviders(<Login />)
 
     await waitFor(() => expect(authApi.validarSesion).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(carritoApi.obtener).toHaveBeenCalled())
   })
 
   it('no consulta el backend si no hay sesión guardada', () => {
     renderConProviders(<Login />)
 
     expect(authApi.validarSesion).not.toHaveBeenCalled()
+    expect(carritoApi.obtener).not.toHaveBeenCalled()
   })
 })
