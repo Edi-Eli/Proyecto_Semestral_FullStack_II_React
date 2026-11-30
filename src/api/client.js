@@ -4,7 +4,7 @@
  * Centraliza todas las peticiones HTTP al backend Spring Boot (monolito).
  */
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '')
 
 const CLAVE_TOKEN = 'ferreteria_token'
 const CLAVE_USUARIO = 'ferreteria_usuario'
